@@ -6,6 +6,7 @@ export interface CreateBookingBody {
 	time: string;
 	guests: number;
 	name: string;
+	email: string;
 	continueWithClash: boolean;
 }
 

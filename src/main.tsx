@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useRef, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
-import { api } from './api/client';
+import { api, apiUrl } from './api/client';
 import { useResource } from './api/useResource';
 import { AvailabilitySlots } from './components/booking/AvailabilitySlots';
 import { Container } from './components/layout/Container';
@@ -13,6 +13,7 @@ import { Notice } from './components/ui/Notice';
 import { DemandBadge } from './components/ui/StatusBadge';
 import { TimeSelect } from './components/ui/TimeSelect';
 import { CheckoutDialog } from './features/checkout/CheckoutDialog';
+import { AccountPanel } from './features/account/AccountPanel';
 import { DiscoveryPage, type ReviewsDialogSelection, type TimesDialogSelection } from './features/discovery/DiscoveryPage';
 import { ComponentGallery } from './features/gallery/ComponentGallery';
 import { useBookingStore } from './stores/bookingStore';
@@ -87,12 +88,11 @@ function CalendarSettings({ revision, retry }: { revision: number; retry: () => 
 			<div className="row-actions">
 				{!settings.signedIn ? (settings.sample ?
 					<Button variant="outline" disabled={busy} onClick={() => change('/account/demo/sign-in')}>Simulate Google sign-in</Button> :
-					<a className="outline" href="/api/account/google/sign-in">Sign in with Google</a>) : <>
+					<a className="outline" href={apiUrl('/account/google/sign-in')}>Sign in with Google</a>) : <>
 					{settings.calendarAllowed ?
 						<Button variant="outline" disabled={busy} onClick={() => change('/account/calendar/disconnect')}>Disconnect Calendar</Button> :
 						settings.sample ? <Button variant="outline" disabled={busy} onClick={() => change('/account/demo/calendar')}>Allow sample Calendar check</Button> :
-						<a className="outline" href="/api/account/google/calendar">Allow Google Calendar check</a>}
-					<Button variant="text" disabled={busy} onClick={() => change('/account/sign-out')}>Sign out</Button>
+						<a className="outline" href={apiUrl('/account/google/calendar')}>Allow Google Calendar check</a>}
 				</>}
 			</div>)}
 		{error && <p role="alert" className="error">{error}</p>}
@@ -103,6 +103,7 @@ function MyBookings({ revision, retry, open }: { revision: number; retry: () => 
 	const resource = useResource<Booking[]>('/bookings', revision);
 	return <Container as="main" className="inside">
 		<div id="main" className="page-heading"><h1>My bookings</h1><p>View reservations made from this browser.</p></div>
+		<AccountPanel revision={revision} retry={retry} />
 		<CalendarSettings revision={revision} retry={retry} />
 		<Notice state={resource} retry={retry} />
 		{resource.data && (resource.data.length ? <div className="booking-list">{resource.data.map(booking =>

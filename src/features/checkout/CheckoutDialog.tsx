@@ -37,6 +37,7 @@ export function CheckoutDialog({ onFinish }: CheckoutDialogProps) {
 				time: slot.time,
 				guests,
 				name: String(data.get('name') ?? ''),
+				email: String(data.get('email') ?? ''),
 				continueWithClash: submitter?.value === 'continue'
 			});
 			closeCheckout();
@@ -58,6 +59,7 @@ export function CheckoutDialog({ onFinish }: CheckoutDialogProps) {
 			<p>{prettyDay(day)} · {slot.time} · Party of {guests}</p>
 			{slot.offer && <p className="offer-text">{slot.offer}</p>}
 			<FormField label="Name for the booking"><input name="name" required maxLength={80} placeholder="Use a sample name" onChange={() => setWarnings([])} /></FormField>
+			<FormField label="Email for confirmation"><input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com" onChange={() => setWarnings([])} /></FormField>
 			{error && <p className="error" role="alert">{error}</p>}
 			<ClashWarningPanel warnings={warnings} />
 			<Button type="submit" disabled={busy} value={warnings.length ? 'continue' : 'submit'}>{busy ? 'Checking…' : warnings.length ? 'Book anyway' : 'Confirm reservation'}</Button>

@@ -10,6 +10,16 @@ npm run typecheck
 npm run build
 ```
 
-Run the development server with `npm run dev`. Vite proxies `/api` to `http://127.0.0.1:5090`; set `ROAR_API_URL` to override that target. For the complete MongoDB-backed stack, run `docker compose up --build -d` from the sibling `Roar-api` repository.
+Run the development server with `npm run dev`. Vite proxies `/api` and `/graphql` to `http://127.0.0.1:5090`; set `ROAR_API_URL` to override that development proxy target. For the complete MongoDB-backed stack, run `docker compose up --build -d` from the sibling `Roar-api` repository.
+
+Copy `.env.example` to an untracked `.env.local` only when the browser should call a separately running API directly. `VITE_API_BASE_URL` accepts either the API origin or the origin plus `/api`.
+
+## Deploy to Vercel
+
+Import this repository as a Vercel project. Vercel detects Vite; keep the defaults (`npm run build`, output directory `dist`). No production frontend secret or API environment variable is required: `vercel.json` proxies `/api` and `/graphql` to `https://roar-api.onrender.com`, keeping account cookies first-party in the browser.
+
+If Render assigns a different service URL, update the two destinations in `vercel.json` before deploying. Deploy once, then put the resulting Vercel origin into the Render variables `Frontend__BaseUrl` and `Cors__AllowedOrigins__0` and redeploy the API. The remaining rewrite keeps React hash/deep-link navigation on `index.html` while leaving built assets alone.
+
+Production requests include credentials. The API allows state-changing browser requests only from the exact configured Vercel origin. `VITE_API_BASE_URL` remains available for a deliberately direct local or preview API connection, but the production deployment should use the same-origin Vercel proxy.
 
 The development-only component gallery is available at `/#gallery` and contains representative action, field, status, availability, warning and empty states.

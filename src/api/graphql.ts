@@ -1,4 +1,4 @@
-import { ApiError } from './client';
+import { ApiError, apiOrigin } from './client';
 
 interface GraphQlError {
 	message: string;
@@ -14,9 +14,10 @@ export async function graphQl<TData, TVariables extends Record<string, unknown>>
 	variables: TVariables,
 	signal?: AbortSignal
 ): Promise<TData> {
-	const response = await fetch('/graphql', {
+	const response = await fetch(apiOrigin + '/graphql', {
 		method: 'POST',
 		signal,
+		credentials: 'include',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ query, variables })
 	});

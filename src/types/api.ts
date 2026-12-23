@@ -1,6 +1,7 @@
 export interface Venue {
 	id: string;
 	name: string;
+	email?: string;
 	area: string;
 	cuisine: string;
 	price: string;
@@ -50,6 +51,10 @@ export interface AccountSettings {
 	signedIn: boolean;
 	calendarAllowed: boolean;
 	sample?: boolean;
+	name?: string | null;
+	email?: string | null;
+	emailVerified?: boolean;
+	authenticationProvider?: 'email' | 'google' | null;
 }
 
 export interface DemandVenue {

@@ -14,11 +14,19 @@ interface RequestOptions<TBody> {
 	signal?: AbortSignal;
 }
 
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '');
+export const apiBaseUrl = configuredApiBaseUrl
+	? configuredApiBaseUrl.endsWith('/api') ? configuredApiBaseUrl : configuredApiBaseUrl + '/api'
+	: '/api';
+export const apiOrigin = apiBaseUrl === '/api' ? '' : apiBaseUrl.replace(/\/api$/, '');
+export const apiUrl = (endpoint: string) => apiBaseUrl + endpoint;
+
 export async function api<TResponse = void, TBody = unknown>(endpoint: string, options: RequestOptions<TBody> = {}): Promise<TResponse> {
 	const { method = 'GET', body, signal } = options;
-	const response = await fetch('/api' + endpoint, {
+	const response = await fetch(apiUrl(endpoint), {
 		method,
 		signal,
+		credentials: 'include',
 		headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
 		body: body === undefined ? undefined : JSON.stringify(body)
 	});

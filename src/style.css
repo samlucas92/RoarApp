@@ -190,8 +190,20 @@ dialog > p + .slots { margin-top: 10px; }
 
 .calendar-settings { margin-bottom: 18px; max-width: 800px; }
 .calendar-settings p { margin: 5px 0 9px; }
+.account-panel { margin-bottom: 18px; max-width: 800px; }
+.account-panel h2 { font-size: 1.75rem; }
+.account-tabs { margin: 14px 0 10px; }
+.account-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 12px; }
+.account-form label:first-child:nth-last-child(4) { grid-column: span 2; }
+.account-form .primary { align-self: end; }
+.account-google { margin-top: 12px; }
+.account-summary, .account-message { margin-top: 10px; }
 .clash-warning { border: 1px solid #e5c7a1; border-radius: 7px; background: #fff1dc; color: #633810; padding: 12px; }
 .clash-warning ul { padding-left: 19px; margin: 6px 0; }
 .gallery { display: grid; gap: 14px; }
 .gallery .page-heading { margin-bottom: 0; }
 .gallery-section { display: grid; gap: 14px; }
+@media (max-width: 550px) {
+	.account-form { grid-template-columns: 1fr; }
+	.account-form label:first-child:nth-last-child(4) { grid-column: auto; }
+}
