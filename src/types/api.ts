@@ -48,6 +48,7 @@ export interface Booking {
 
 export interface AccountSettings {
 	configured: boolean;
+	emailEnabled: boolean;
 	signedIn: boolean;
 	calendarAllowed: boolean;
 	sample?: boolean;

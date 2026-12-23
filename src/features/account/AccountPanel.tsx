@@ -46,7 +46,7 @@ export function AccountPanel({ revision, retry }: AccountPanelProps) {
 		setError('');
 		setMessage('');
 		try {
-			if (mode === 'register') {
+			if (mode === 'register' && account.data?.emailEnabled) {
 				const response = await registerAccount({ name: String(data.get('name') ?? ''), email, password: String(data.get('password') ?? '') });
 				setPendingEmail(email);
 				setMessage(response.message);
@@ -97,20 +97,21 @@ export function AccountPanel({ revision, retry }: AccountPanelProps) {
 			<p className="muted">Signed in with {account.data.authenticationProvider === 'email' ? 'email and password' : 'Google'}.</p>
 			<Button variant="text" disabled={busy} onClick={signOut}>Sign out</Button>
 		</div> : account.data ? <>
+			{!account.data.emailEnabled && <p className="muted account-message">New email accounts are temporarily unavailable. Existing verified accounts can still sign in.</p>}
 			<div className="filters account-tabs" aria-label="Account action">
 				<Button variant="chip" aria-pressed={mode === 'login'} onClick={() => setMode('login')}>Sign in</Button>
-				<Button variant="chip" aria-pressed={mode === 'register'} onClick={() => setMode('register')}>Create account</Button>
+				{account.data.emailEnabled && <Button variant="chip" aria-pressed={mode === 'register'} onClick={() => setMode('register')}>Create account</Button>}
 			</div>
 			<form className="account-form" onSubmit={submit}>
-				{mode === 'register' && <FormField label="Name"><input name="name" autoComplete="name" required maxLength={80} /></FormField>}
+				{mode === 'register' && account.data.emailEnabled && <FormField label="Name"><input name="name" autoComplete="name" required maxLength={80} /></FormField>}
 				<FormField label="Email"><input name="email" type="email" autoComplete="email" required maxLength={254} /></FormField>
-				<FormField label="Password"><input name="password" type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} required minLength={10} maxLength={128} /></FormField>
-				<Button disabled={busy}>{busy ? 'Working…' : mode === 'register' ? 'Create account' : 'Sign in'}</Button>
+				<FormField label="Password"><input name="password" type="password" autoComplete={mode === 'register' && account.data.emailEnabled ? 'new-password' : 'current-password'} required minLength={10} maxLength={128} /></FormField>
+				<Button disabled={busy}>{busy ? 'Working…' : mode === 'register' && account.data.emailEnabled ? 'Create account' : 'Sign in'}</Button>
 			</form>
 			{account.data.configured && <a className="outline account-google" href={apiUrl('/account/google/sign-in')}>Continue with Google</a>}
 		</> : null}
 		{message && <p className="account-message" role="status">{message}</p>}
-		{pendingEmail && <Button variant="text" disabled={busy} onClick={resend}>Resend verification email</Button>}
+		{pendingEmail && account.data?.emailEnabled && <Button variant="text" disabled={busy} onClick={resend}>Resend verification email</Button>}
 		{error && <p className="error" role="alert">{error}</p>}
 	</section>;
 }

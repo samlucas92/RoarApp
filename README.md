@@ -22,4 +22,6 @@ If Render assigns a different service URL, update the two destinations in `verce
 
 Production requests include credentials. The API allows state-changing browser requests only from the exact configured Vercel origin. `VITE_API_BASE_URL` remains available for a deliberately direct local or preview API connection, but the production deployment should use the same-origin Vercel proxy.
 
+The full environment-variable and provider setup is documented in the API repository: [Roar deployment setup](https://github.com/samlucas92/Roar-api/blob/master/docs/deployment-setup.md). Vercel requires no production secrets for the current setup.
+
 The development-only component gallery is available at `/#gallery` and contains representative action, field, status, availability, warning and empty states.
