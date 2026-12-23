@@ -16,7 +16,7 @@ Copy `.env.example` to an untracked `.env.local` only when the browser should ca
 
 ## Deploy to Vercel
 
-Import this repository as a Vercel project. Vercel detects Vite; keep the defaults (`npm run build`, output directory `dist`). No production frontend secret or API environment variable is required: `vercel.json` proxies `/api` and `/graphql` to `https://roar-api.onrender.com`, keeping account cookies first-party in the browser.
+Import this repository as a Vercel project. Vercel detects Vite; keep the defaults (`npm run build`, output directory `dist`). No production frontend secret or API environment variable is required: `vercel.json` proxies `/api` and `/graphql` to `https://roar-api-e43g.onrender.com`, keeping account cookies first-party in the browser.
 
 If Render assigns a different service URL, update the two destinations in `vercel.json` before deploying. Deploy once, then put the resulting Vercel origin into the Render variables `Frontend__BaseUrl` and `Cors__AllowedOrigins__0` and redeploy the API. The remaining rewrite keeps React hash/deep-link navigation on `index.html` while leaving built assets alone.
 
