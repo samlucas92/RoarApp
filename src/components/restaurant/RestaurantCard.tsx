@@ -16,7 +16,7 @@ interface RestaurantCardProps {
 export function RestaurantCard({ row, featured, available, offers, onBook, onReviews, onAllTimes }: RestaurantCardProps) {
 	const { venue, rating, reviewCount, demand } = row;
 	return <article className="restaurant-card">
-		<div className="card-image"><img src={`/images/${venue.image}`} alt="" /><DemandBadge value={demand} /></div>
+		<div className="card-image"><a href={`#venue/${venue.id}`} aria-label={`View ${venue.name}`}><img src={`/images/${venue.image}`} alt="" /></a><DemandBadge value={demand} /></div>
 		<div className="card-body">
 			<div className="spread card-meta">
 				<span>{venue.area} · {venue.cuisine} · {venue.price}</span>
@@ -24,13 +24,13 @@ export function RestaurantCard({ row, featured, available, offers, onBook, onRev
 					<span className="stars" aria-hidden="true">★</span> {rating.toFixed(1)} <span>({reviewCount})</span>
 				</Button>
 			</div>
-			<h3>{venue.name}</h3>
+			<h3><a href={`#venue/${venue.id}`}>{venue.name}</a></h3>
 			<p className="description">{venue.description}</p>
 			{!!offers.length && <div className="offers">{offers.map(slot =>
 				<Button variant="text" className="offer-link" key={slot.time} onClick={() => onBook(slot)}>{slot.time} · {slot.offer}</Button>
 			)}</div>}
 			<AvailabilitySlots venueName={venue.name} slots={featured} onSelect={onBook} />
-			{available.length > featured.length && <Button variant="text" className="more" onClick={onAllTimes}>See all times <span aria-hidden="true">→</span></Button>}
+			<div className="card-actions"><a className="text-button restaurant-link" href={`#venue/${venue.id}`}>View restaurant <span aria-hidden="true">→</span></a>{available.length > featured.length && <Button variant="text" className="more" onClick={onAllTimes}>See all times <span aria-hidden="true">→</span></Button>}</div>
 		</div>
 	</article>;
 }

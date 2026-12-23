@@ -17,6 +17,7 @@ import { AccountPanel } from './features/account/AccountPanel';
 import { AccountMenu } from './features/account/AccountMenu';
 import { DiscoveryPage, type ReviewsDialogSelection, type TimesDialogSelection } from './features/discovery/DiscoveryPage';
 import { ComponentGallery } from './features/gallery/ComponentGallery';
+import { RestaurantPage } from './features/restaurant/RestaurantPage';
 import { useBookingStore } from './stores/bookingStore';
 import type { AccountSettings, Booking, PublishedOffer, RestaurantDashboard, Review } from './types/api';
 import { offsetDay, prettyDay, today } from './utils/date';
@@ -24,7 +25,7 @@ import { query } from './utils/query';
 import './style.css';
 
 const venues = [['fig', 'Fig & Field'], ['tide', 'The Tide Room'], ['ember', 'Ember House']] as const;
-type View = 'explore' | 'bookings' | 'restaurant' | 'profile' | 'settings' | 'gallery';
+type View = 'explore' | 'bookings' | 'restaurant' | 'venue' | 'profile' | 'settings' | 'gallery';
 const baseNav: ReadonlyArray<readonly [View, string]> = [['explore', 'Discover'], ['bookings', 'My bookings'], ['restaurant', 'Restaurant dashboard']];
 const nav: ReadonlyArray<readonly [View, string]> = import.meta.env.DEV ? [...baseNav, ['gallery', 'Components']] : baseNav;
 const routes: View[] = [...nav.map(([key]) => key), 'profile', 'settings'];
@@ -50,7 +51,8 @@ interface RemoveDialog {
 
 type ActionDialog = BookingDialog | OfferDialog | RemoveDialog | TimesDialogSelection | ReviewsDialogSelection;
 
-const path = (): View => routes.find(key => location.hash === '#' + key) ?? 'explore';
+const venuePath = () => /^#venue\/([a-z0-9-]+)$/.exec(location.hash)?.[1];
+const path = (): View => venuePath() ? 'venue' : routes.find(key => location.hash === '#' + key) ?? 'explore';
 const bookingDetails = ({ venueId, day, time }: Booking) => ({ venueId, day, time });
 
 function CalendarSettings({ account, retry }: { account: Resource<AccountSettings>; retry: () => void }) {
@@ -277,6 +279,7 @@ function App() {
 		{view === 'explore' && <DiscoveryPage revision={revision} retry={retry} open={setModal} />}
 		{view === 'bookings' && <MyBookings revision={revision} retry={retry} open={setModal} />}
 		{view === 'restaurant' && <Dashboard revision={revision} retry={retry} open={setModal} />}
+		{view === 'venue' && venuePath() && <RestaurantPage venueId={venuePath()!} revision={revision} retry={retry} account={account} onReview={booking => setModal({ type: 'review', booking })} />}
 		{view === 'profile' && <ProfilePage account={account} revision={revision} retry={retry} />}
 		{view === 'settings' && <SettingsPage account={account} retry={retry} />}
 		{view === 'gallery' && <ComponentGallery />}
