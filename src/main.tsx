@@ -1,7 +1,7 @@
 import { StrictMode, useEffect, useRef, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, apiUrl } from './api/client';
-import { useResource } from './api/useResource';
+import { useResource, type Resource } from './api/useResource';
 import { AvailabilitySlots } from './components/booking/AvailabilitySlots';
 import { Container } from './components/layout/Container';
 import { ReviewList } from './components/restaurant/ReviewList';
@@ -14,6 +14,7 @@ import { DemandBadge } from './components/ui/StatusBadge';
 import { TimeSelect } from './components/ui/TimeSelect';
 import { CheckoutDialog } from './features/checkout/CheckoutDialog';
 import { AccountPanel } from './features/account/AccountPanel';
+import { AccountMenu } from './features/account/AccountMenu';
 import { DiscoveryPage, type ReviewsDialogSelection, type TimesDialogSelection } from './features/discovery/DiscoveryPage';
 import { ComponentGallery } from './features/gallery/ComponentGallery';
 import { useBookingStore } from './stores/bookingStore';
@@ -23,9 +24,10 @@ import { query } from './utils/query';
 import './style.css';
 
 const venues = [['fig', 'Fig & Field'], ['tide', 'The Tide Room'], ['ember', 'Ember House']] as const;
-const baseNav = [['explore', 'Discover'], ['bookings', 'My bookings'], ['restaurant', 'Restaurant dashboard']] as const;
-const nav = import.meta.env.DEV ? [...baseNav, ['gallery', 'Components'] as const] : baseNav;
-type View = typeof nav[number][0];
+type View = 'explore' | 'bookings' | 'restaurant' | 'profile' | 'settings' | 'gallery';
+const baseNav: ReadonlyArray<readonly [View, string]> = [['explore', 'Discover'], ['bookings', 'My bookings'], ['restaurant', 'Restaurant dashboard']];
+const nav: ReadonlyArray<readonly [View, string]> = import.meta.env.DEV ? [...baseNav, ['gallery', 'Components']] : baseNav;
+const routes: View[] = [...nav.map(([key]) => key), 'profile', 'settings'];
 
 interface BookingDialog {
 	type: 'cancel' | 'seat' | 'review';
@@ -48,11 +50,10 @@ interface RemoveDialog {
 
 type ActionDialog = BookingDialog | OfferDialog | RemoveDialog | TimesDialogSelection | ReviewsDialogSelection;
 
-const path = (): View => nav.find(([key]) => location.hash === '#' + key)?.[0] ?? 'explore';
+const path = (): View => routes.find(key => location.hash === '#' + key) ?? 'explore';
 const bookingDetails = ({ venueId, day, time }: Booking) => ({ venueId, day, time });
 
-function CalendarSettings({ revision, retry }: { revision: number; retry: () => void }) {
-	const account = useResource<AccountSettings>('/account', revision);
+function CalendarSettings({ account, retry }: { account: Resource<AccountSettings>; retry: () => void }) {
 	const [error, setError] = useState('');
 	const [busy, setBusy] = useState(false);
 	const [authResult] = useState(() => new URLSearchParams(location.search).get('account'));
@@ -102,9 +103,7 @@ function CalendarSettings({ revision, retry }: { revision: number; retry: () => 
 function MyBookings({ revision, retry, open }: { revision: number; retry: () => void; open: (dialog: ActionDialog) => void }) {
 	const resource = useResource<Booking[]>('/bookings', revision);
 	return <Container as="main" className="inside">
-		<div id="main" className="page-heading"><h1>My bookings</h1><p>View reservations made from this browser.</p></div>
-		<AccountPanel revision={revision} retry={retry} />
-		<CalendarSettings revision={revision} retry={retry} />
+		<div id="main" className="page-heading"><h1>My bookings</h1><p>View reservations linked to your account.</p></div>
 		<Notice state={resource} retry={retry} />
 		{resource.data && (resource.data.length ? <div className="booking-list">{resource.data.map(booking =>
 			<article className="panel booking-card" key={booking.id}>
@@ -112,6 +111,20 @@ function MyBookings({ revision, retry, open }: { revision: number; retry: () => 
 				{booking.status === 'Confirmed' && booking.upcoming && <Button variant="outline" onClick={() => open({ type: 'cancel', booking })}>Cancel booking</Button>}
 				{booking.status === 'Seated' && <Button variant="outline" onClick={() => open({ type: 'review', booking })}>{booking.review ? 'Edit review' : 'Write review'}</Button>}
 			</article>)}</div> : <div className="notice"><p>Your reservations will appear here.</p><a className="primary" href="#explore">Explore restaurants</a></div>)}
+	</Container>;
+}
+
+function ProfilePage({ account, revision, retry }: { account: Resource<AccountSettings>; revision: number; retry: () => void }) {
+	return <Container as="main" className="inside">
+		<div id="main" className="page-heading"><h1>Profile</h1><p>Your verified details prefill checkout and can be adjusted for each reservation.</p></div>
+		<AccountPanel revision={revision} retry={retry} resource={account} />
+	</Container>;
+}
+
+function SettingsPage({ account, retry }: { account: Resource<AccountSettings>; retry: () => void }) {
+	return <Container as="main" className="inside">
+		<div id="main" className="page-heading"><h1>Settings</h1><p>Manage optional services connected to your Roar account.</p></div>
+		<CalendarSettings account={account} retry={retry} />
 	</Container>;
 }
 
@@ -230,6 +243,7 @@ function ActionDialogView({ modal, close, open, finish }: { modal: ActionDialog;
 function App() {
 	const [view, setView] = useState<View>(path);
 	const [revision, setRevision] = useState(0);
+	const account = useResource<AccountSettings>('/account', revision);
 	const [modal, setModal] = useState<ActionDialog | null>(null);
 	const [message, setMessage] = useState('');
 	const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -259,15 +273,17 @@ function App() {
 
 	return <>
 		<a className="skip-link" href="#main" onClick={event => { event.preventDefault(); const main = document.getElementById('main'); main?.setAttribute('tabindex', '-1'); main?.focus(); }}>Skip to content</a>
-		<header className="topbar"><Container className="topbar-inner"><a className="wordmark" href="#explore" aria-label="Roar home">roar<span>.</span></a><nav aria-label="Main navigation">{nav.map(([id, label]) => <a key={id} className={id === 'restaurant' ? 'nav-dashboard' : undefined} href={`#${id}`} aria-current={view === id ? 'page' : undefined}>{label}{id === 'restaurant' && <span aria-hidden="true">→</span>}</a>)}</nav></Container></header>
+		<header className="topbar"><Container className="topbar-inner"><a className="wordmark" href="#explore" aria-label="Roar home">roar<span>.</span></a><div className="header-actions"><nav aria-label="Main navigation">{nav.map(([id, label]) => <a key={id} className={id === 'restaurant' ? 'nav-dashboard' : undefined} href={`#${id}`} aria-current={view === id ? 'page' : undefined}>{label}{id === 'restaurant' && <span aria-hidden="true">→</span>}</a>)}</nav><AccountMenu account={account} retry={retry} /></div></Container></header>
 		{view === 'explore' && <DiscoveryPage revision={revision} retry={retry} open={setModal} />}
 		{view === 'bookings' && <MyBookings revision={revision} retry={retry} open={setModal} />}
 		{view === 'restaurant' && <Dashboard revision={revision} retry={retry} open={setModal} />}
+		{view === 'profile' && <ProfilePage account={account} revision={revision} retry={retry} />}
+		{view === 'settings' && <SettingsPage account={account} retry={retry} />}
 		{view === 'gallery' && <ComponentGallery />}
 		<Container as="footer" className="footer"><a className="wordmark" href="#explore" aria-label="Roar home">roar<span>.</span></a><p>Swansea demo · Fictional restaurants</p></Container>
 		<div className={message ? 'toast visible' : 'toast'} role="status">{message}</div>
 		{modal && <ActionDialogView key={modal.type} modal={modal} close={() => setModal(null)} open={setModal} finish={finish} />}
-		<CheckoutDialog onFinish={finish} />
+		<CheckoutDialog onFinish={finish} revision={revision} retry={retry} account={account} />
 	</>;
 }
 

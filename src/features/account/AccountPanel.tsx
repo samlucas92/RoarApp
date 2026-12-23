@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { loginAccount, registerAccount, resendVerification, signOutAccount, verifyAccountEmail } from '../../api/account';
 import { apiUrl } from '../../api/client';
-import { useResource } from '../../api/useResource';
+import { useResource, type Resource } from '../../api/useResource';
 import { Button } from '../../components/ui/Button';
 import { FormField } from '../../components/ui/FormField';
 import { Notice } from '../../components/ui/Notice';
@@ -10,10 +10,13 @@ import type { AccountSettings } from '../../types/api';
 interface AccountPanelProps {
 	revision: number;
 	retry: () => void;
+	resource?: Resource<AccountSettings>;
+	embedded?: boolean;
 }
 
-export function AccountPanel({ revision, retry }: AccountPanelProps) {
-	const account = useResource<AccountSettings>('/account', revision);
+export function AccountPanel({ revision, retry, resource, embedded = false }: AccountPanelProps) {
+	const fetchedAccount = useResource<AccountSettings>(resource ? null : '/account', revision);
+	const account = resource ?? fetchedAccount;
 	const [mode, setMode] = useState<'login' | 'register'>('login');
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState('');
@@ -89,7 +92,7 @@ export function AccountPanel({ revision, retry }: AccountPanelProps) {
 		}
 	}
 
-	return <section className="panel account-panel" aria-label="Roar account">
+	return <section className={`panel account-panel${embedded ? ' embedded' : ''}`} aria-label="Roar account">
 		<h2>Your account</h2>
 		<Notice state={account} retry={retry} />
 		{account.data?.signedIn ? <div className="account-summary">
